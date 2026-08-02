@@ -18,8 +18,8 @@ interface NavItem {
     <div class="app-shell">
       <aside class="sidebar" [class.open]="menuOpen()">
         <a class="brand" routerLink="/dashboard" (click)="closeMenu()" aria-label="Rent Master dashboard">
-          <img class="brand-logo" src="/assets/brand/rent-master-icon.png" alt="Rent Master logo">
-          <span><strong>Rent Master</strong><small>Manage. Secure. Grow.</small></span>
+          <span class="brand-logo-wrap"><img class="brand-logo" src="/assets/brand/rent-master-icon.png" alt=""></span>
+          <span class="brand-copy"><strong>Rent Master</strong><small>Manage · Secure · Grow</small></span>
         </a>
 
         <nav class="nav-list" aria-label="Main navigation">
@@ -48,8 +48,8 @@ interface NavItem {
       <main class="main-area">
         <header class="topbar">
           <button type="button" class="menu-button" (click)="menuOpen.set(!menuOpen())" aria-label="Open navigation">☰</button>
-          <a class="topbar-brandmark" routerLink="/dashboard" aria-label="Rent Master dashboard">
-            <img src="/assets/brand/rent-master-logo-lockup.png" alt="Rent Master">
+          <a class="mobile-brand" routerLink="/dashboard" aria-label="Rent Master dashboard">
+            <img src="/assets/brand/rent-master-icon.png" alt=""><strong>Rent Master</strong>
           </a>
           <div class="topbar-role">
             <span class="topbar-kicker">Secure rental workspace</span>
@@ -83,6 +83,7 @@ export class ShellComponent {
     { label: 'My properties', route: '/owner/properties', icon: '▦', roles: ['Owner'] },
     { label: 'My applications', route: '/applications', icon: '✉', roles: ['Tenant'] },
     { label: 'Tenancies', route: '/tenancies', icon: '⌂', roles: ['Owner', 'Tenant'] },
+    { label: 'Messages', route: '/messages', icon: '✉', roles: ['Owner', 'Tenant'] },
     { label: 'Identity verification', route: '/verification', icon: '✓', roles: ['Owner', 'Tenant'] },
     { label: 'Reputation', route: '/reputation', icon: '★', roles: ['Owner', 'Tenant'] },
     { label: 'KYC moderation', route: '/admin/verification', icon: '◈', roles: ['Admin', 'Moderator'] },

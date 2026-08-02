@@ -23,6 +23,7 @@ export class AuthService {
   readonly primaryRole = computed<AppRole | null>(() => this.roles()[0] ?? null);
   readonly profileCode = computed(() => this.sessionSignal()?.publicProfileCode ?? '');
   readonly email = computed(() => this.sessionSignal()?.email ?? '');
+  readonly userId = computed(() => this.sessionSignal()?.userId ?? '');
 
   login(request: LoginRequest): Observable<AuthResponse> {
     return this.http.post<AuthResponse>(`${environment.apiBaseUrl}/auth/login`, request).pipe(

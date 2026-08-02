@@ -4,6 +4,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { AuthService } from '../../core/services/auth.service';
 import { ErrorMessageService } from '../../core/services/error-message.service';
+import { environment } from '../../../environments/environment';
 
 @Component({
   selector: 'app-login',
@@ -57,6 +58,18 @@ import { ErrorMessageService } from '../../core/services/error-message.service';
             </button>
           </form>
 
+          @if (!isProduction) {
+            <section class="uat-account-panel" aria-label="Local UAT accounts">
+              <strong>Local/UAT demo sign-in</strong>
+              <div class="uat-account-grid">
+                <button class="uat-account" type="button" (click)="useDemo('Admin')"><strong>Admin</strong><small>admin@rentmaster.local</small></button>
+                <button class="uat-account" type="button" (click)="useDemo('Owner')"><strong>Owner</strong><small>owner@rentmaster.local</small></button>
+                <button class="uat-account" type="button" (click)="useDemo('Tenant')"><strong>Tenant</strong><small>tenant@rentmaster.local</small></button>
+              </div>
+              <small class="form-hint">Click an account to fill its local seeded credentials.</small>
+            </section>
+          }
+
           <p class="auth-switch">New to Rent Master? <a routerLink="/auth/register">Create an account</a></p>
         </div>
       </section>
@@ -65,6 +78,7 @@ import { ErrorMessageService } from '../../core/services/error-message.service';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class LoginComponent {
+  readonly isProduction = environment.production;
   private readonly fb = inject(FormBuilder);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
@@ -77,6 +91,15 @@ export class LoginComponent {
     email: ['', [Validators.required, Validators.email]],
     password: ['', Validators.required]
   });
+
+
+  useDemo(role: 'Admin' | 'Owner' | 'Tenant'): void {
+    const credentials = role === 'Admin'
+      ? { email: 'admin@rentmaster.local', password: 'RentMasterAdmin@2026!' }
+      : { email: `${role.toLowerCase()}@rentmaster.local`, password: 'RentMasterDemo@2026!' };
+    this.form.setValue(credentials);
+    this.error.set('');
+  }
 
   submit(): void {
     if (this.form.invalid) {

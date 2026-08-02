@@ -13,8 +13,8 @@ import { applicationStatusLabel, statusClass } from '../../shared/status-labels'
   imports: [DatePipe, RouterLink],
   template: `
     <a class="back-link" routerLink="/owner/properties">← Back to properties</a>
-    <header class="page-header"><div><span class="eyebrow">Owner decisions</span><h1>Property applications</h1><p>Review only privacy-safe applicant information and choose the next step.</p></div></header>
-    <section class="notice-card info-notice"><div class="notice-icon">i</div><div><strong>Applicant privacy</strong><p>This API intentionally exposes display name, profile code and application details—not Aadhaar, Passport, phone or email.</p></div></section>
+    <header class="page-header"><div><span class="eyebrow">Owner decisions</span><h1>Property applications</h1><p>Review applicant details, discuss the property and create a pending tenancy by accepting one application.</p></div><a class="button secondary" routerLink="/messages">Open messages</a></header>
+    <section class="notice-card info-notice"><div class="notice-icon">i</div><div><strong>What Accept means</strong><p>Accepting creates a tenancy invitation. Accepting reserves the property immediately. It becomes occupied only after the selected tenant confirms it.</p></div></section>
     @if (error()) { <div class="alert error">{{ error() }}</div> }
     @if (loading()) { <div class="loading-state"><span class="spinner"></span><p>Loading applicants…</p></div> }
     @else if (applications().length === 0) { <section class="empty-state"><span>✉</span><h2>No applications</h2><p>No tenant has applied to this property yet.</p></section> }
@@ -24,10 +24,16 @@ import { applicationStatusLabel, statusClass } from '../../shared/status-labels'
           <article class="panel applicant-card">
             <div class="applicant-heading"><div class="avatar large">{{ initials(application.tenantDisplayName) }}</div><div><span class="eyebrow">Tenant applicant</span><h2>{{ application.tenantDisplayName }}</h2><a [routerLink]="['/reputation']" [queryParams]="{ code: application.tenantProfileCode }">{{ application.tenantProfileCode }} · View reputation →</a></div><span [class]="badgeClass(application.status)">{{ label(application.status) }}</span></div>
             <blockquote>{{ application.message }}</blockquote>
-            <div class="application-meta"><div><span>Move-in</span><strong>{{ application.expectedMoveInDate | date:'mediumDate' }}</strong></div><div><span>Move-out</span><strong>{{ application.expectedMoveOutDate ? (application.expectedMoveOutDate | date:'mediumDate') : 'Open-ended' }}</strong></div><div><span>Occupants</span><strong>{{ application.occupantCount }}</strong></div><div><span>Applied</span><strong>{{ application.createdAtUtc | date:'mediumDate' }}</strong></div></div>
-            @if (canDecide(application.status)) {
-              <div class="card-actions"><button class="button secondary" type="button" (click)="decide(application, 'shortlist')">Shortlist</button><button class="button danger" type="button" (click)="decide(application, 'reject')">Reject</button><button class="button primary" type="button" (click)="decide(application, 'accept')">Accept application</button></div>
-            }
+            <div class="application-meta"><div><span>Preferred move-in</span><strong>{{ application.expectedMoveInDate | date:'mediumDate' }}</strong></div><div><span>Planned lease end</span><strong>{{ application.expectedMoveOutDate ? (application.expectedMoveOutDate | date:'mediumDate') : 'Open-ended' }}</strong></div><div><span>Occupants</span><strong>{{ application.occupantCount }}</strong></div><div><span>Applied</span><strong>{{ application.createdAtUtc | date:'mediumDate' }}</strong></div></div>
+            <div class="card-actions">
+              <a class="button ghost" routerLink="/messages" [queryParams]="application.conversationId ? { conversation: application.conversationId } : null">Message applicant</a>
+              @if (canDecide(application.status)) {
+                <button class="button secondary" type="button" (click)="decide(application, 'shortlist')">Shortlist</button>
+                <button class="button danger" type="button" (click)="decide(application, 'reject')">Reject</button>
+                <button class="button primary" type="button" (click)="decide(application, 'accept')">Accept and invite</button>
+              }
+              @if (application.tenancyId) { <a class="button primary" routerLink="/tenancies">View tenancy invitation</a> }
+            </div>
           </article>
         }
       </section>
@@ -51,6 +57,7 @@ export class PropertyApplicationsComponent {
   canDecide(status: RentalApplicationStatus): boolean { return status === RentalApplicationStatus.Submitted || status === RentalApplicationStatus.Shortlisted; }
 
   decide(application: RentalApplicationDto, action: 'shortlist' | 'accept' | 'reject'): void {
+    if (action === 'accept' && !confirm(`Accept ${application.tenantDisplayName}'s application and create a tenancy invitation?`)) return;
     const reason = action === 'reject' ? prompt('Reason for rejection (recommended):') : prompt(`Optional note for ${action}:`);
     if (reason === null) return;
     const request$ = action === 'shortlist' ? this.service.shortlist(application.id, reason || null) : action === 'accept' ? this.service.accept(application.id, reason || null) : this.service.reject(application.id, reason || null);

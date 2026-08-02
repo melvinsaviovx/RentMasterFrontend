@@ -10,7 +10,8 @@ export const propertyStatusLabel: Record<PropertyStatus, string> = {
   [PropertyStatus.Draft]: 'Draft',
   [PropertyStatus.Published]: 'Published',
   [PropertyStatus.Occupied]: 'Occupied',
-  [PropertyStatus.Inactive]: 'Inactive'
+  [PropertyStatus.Inactive]: 'Inactive',
+  [PropertyStatus.Reserved]: 'Reserved'
 };
 
 export const applicationStatusLabel: Record<RentalApplicationStatus, string> = {
@@ -27,7 +28,8 @@ export const tenancyStatusLabel: Record<TenancyStatus, string> = {
   [TenancyStatus.Active]: 'Active',
   [TenancyStatus.EndRequested]: 'End requested',
   [TenancyStatus.Ended]: 'Ended',
-  [TenancyStatus.Cancelled]: 'Cancelled'
+  [TenancyStatus.Cancelled]: 'Cancelled',
+  [TenancyStatus.EndScheduled]: 'Move-out scheduled'
 };
 
 export const verificationStatusLabel: Record<VerificationStatus, string> = {
@@ -49,7 +51,7 @@ export function statusClass(value: string): string {
   if (normalized.includes('rejected') || normalized.includes('cancelled') || normalized.includes('withdrawn')) {
     return 'badge danger';
   }
-  if (normalized.includes('pending') || normalized.includes('submitted') || normalized.includes('shortlisted') || normalized.includes('requested')) {
+  if (normalized.includes('pending') || normalized.includes('submitted') || normalized.includes('shortlisted') || normalized.includes('requested') || normalized.includes('scheduled') || normalized.includes('reserved')) {
     return 'badge warning';
   }
   return 'badge neutral';

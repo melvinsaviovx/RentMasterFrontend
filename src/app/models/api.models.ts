@@ -15,7 +15,8 @@ export enum PropertyStatus {
   Draft = 1,
   Published = 2,
   Occupied = 3,
-  Inactive = 4
+  Inactive = 4,
+  Reserved = 5
 }
 
 export enum RentalApplicationStatus {
@@ -32,7 +33,8 @@ export enum TenancyStatus {
   Active = 2,
   EndRequested = 3,
   Ended = 4,
-  Cancelled = 5
+  Cancelled = 5,
+  EndScheduled = 6
 }
 
 export enum ReviewDirection {
@@ -183,8 +185,14 @@ export interface RentalApplicationDto {
   message: string;
   status: RentalApplicationStatus;
   tenancyId: string | null;
+  conversationId: string | null;
   createdAtUtc: string;
   rowVersion: string;
+}
+
+export interface RequestTenancyEndRequest {
+  requestedEndDate: string;
+  reason: string;
 }
 
 export interface TenancyDto {
@@ -199,6 +207,38 @@ export interface TenancyDto {
   agreedMonthlyRent: number;
   agreedSecurityDeposit: number;
   status: TenancyStatus;
+  endRequestedByUserId: string | null;
+  endRequestedAtUtc: string | null;
+  requestedEndDate: string | null;
+  endRequestReason: string | null;
+  endApprovedByUserId: string | null;
+  endApprovedAtUtc: string | null;
+  conversationId: string | null;
+  createdAtUtc: string;
+}
+
+export interface ChatConversationDto {
+  id: string;
+  propertyId: string;
+  propertyTitle: string;
+  counterpartyDisplayName: string;
+  counterpartyProfileCode: string;
+  rentalApplicationId: string | null;
+  tenancyId: string | null;
+  lastMessagePreview: string | null;
+  lastMessageAtUtc: string | null;
+  unreadCount: number;
+}
+
+export interface ChatMessageDto {
+  id: string;
+  conversationId: string;
+  senderUserId: string;
+  senderDisplayName: string;
+  content: string;
+  isSystemMessage: boolean;
+  isMine: boolean;
+  readAtUtc: string | null;
   createdAtUtc: string;
 }
 

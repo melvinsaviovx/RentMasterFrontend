@@ -76,8 +76,9 @@ interface DashboardStat {
             <a routerLink="/owner/properties"><span>▦</span><div><strong>Manage properties</strong><small>Create, publish, update and review applicants.</small></div><b>→</b></a>
           }
           @if (auth.hasAnyRole(['Owner', 'Tenant'])) {
-            <a routerLink="/tenancies"><span>⌂</span><div><strong>Manage tenancies</strong><small>Confirm, close and review verified rental relationships.</small></div><b>→</b></a>
-            <a routerLink="/reputation"><span>★</span><div><strong>Check reputation</strong><small>Look up a user by their privacy-safe profile code.</small></div><b>→</b></a>
+            <a routerLink="/tenancies"><span>⌂</span><div><strong>Manage tenancies</strong><small>Confirm, schedule move-out and close verified rental relationships.</small></div><b>→</b></a>
+            <a routerLink="/messages"><span>✉</span><div><strong>Owner–tenant messages</strong><small>Keep property, application and tenancy discussions in one thread.</small></div><b>→</b></a>
+            <a routerLink="/reputation"><span>★</span><div><strong>Check reputation</strong><small>View verified reviews using a privacy-safe profile code.</small></div><b>→</b></a>
           }
           @if (auth.hasAnyRole(['Admin', 'Moderator'])) {
             <a routerLink="/admin/verification"><span>◈</span><div><strong>Review KYC documents</strong><small>Open protected files and approve or reject pending identity submissions.</small></div><b>→</b></a>

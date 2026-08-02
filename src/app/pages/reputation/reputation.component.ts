@@ -14,7 +14,7 @@ import { PublicReviewDto, ReputationProfileDto } from '../../models/api.models';
   standalone: true,
   imports: [ReactiveFormsModule, DatePipe, DecimalPipe],
   template: `
-    <header class="page-header"><div><span class="eyebrow">Privacy-safe lookup</span><h1>Reputation profile</h1><p>Search only with a public profile code. Personal identity details are never accepted for lookup.</p></div></header>
+    <header class="page-header"><div><span class="eyebrow">Privacy-safe rental history</span><h1>Reputation profile</h1><p>Your own profile loads automatically. To view another user, use only the public profile code shown in Rent Master.</p></div></header>
     <section class="panel reputation-search"><form [formGroup]="form" (ngSubmit)="search()"><label class="field"><span>Public profile code</span><input formControlName="code" placeholder="RM-XXXXXX"></label><button class="button primary" type="submit" [disabled]="loading()">{{ loading() ? 'Searching…' : 'View reputation' }}</button><button class="button ghost" type="button" (click)="useMyCode()">Use my code</button></form></section>
     @if (error()) { <div class="alert error">{{ error() }}</div> }
     @if (profile(); as item) {
@@ -53,7 +53,8 @@ export class ReputationComponent {
 
   constructor() {
     const code = this.route.snapshot.queryParamMap.get('code');
-    if (code) { this.form.controls.code.setValue(code); this.search(); }
+    this.form.controls.code.setValue(code || this.auth.profileCode());
+    this.search();
   }
   useMyCode(): void { this.form.controls.code.setValue(this.auth.profileCode()); this.search(); }
   isOwnProfile(): boolean { return this.profile()?.publicProfileCode === this.auth.profileCode(); }

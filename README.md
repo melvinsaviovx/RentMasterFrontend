@@ -4,7 +4,7 @@ Angular + TypeScript frontend for the supplied **RentMasterBackend Phase 1** ASP
 
 ## Technology
 
-- Angular 21 standalone components
+- Angular 21 standalone components (zoneless)
 - TypeScript 5.9
 - Angular Router
 - Reactive Forms
@@ -42,7 +42,8 @@ Angular + TypeScript frontend for the supplied **RentMasterBackend Phase 1** ASP
 - View property applicants
 - Open applicant reputation using the public profile code
 - Shortlist, reject, or accept an application
-- Manage pending, active, closing, and ended tenancies
+- Manage pending, active, move-out requested, scheduled, and ended tenancies
+- Message applicants and tenants in property-linked conversations
 - Review a Tenant after the tenancy ends
 
 ### Tenant
@@ -52,7 +53,8 @@ Angular + TypeScript frontend for the supplied **RentMasterBackend Phase 1** ASP
 - View Owner reputation
 - Submit and withdraw rental applications
 - Confirm an accepted tenancy
-- Manage tenancy closure
+- Request, withdraw, approve, schedule, and complete tenancy closure
+- Message owners in property-linked conversations
 - Review an Owner after the tenancy ends
 
 ### Reputation and moderation
@@ -99,8 +101,9 @@ The backend already allows `http://localhost:4200` and `https://localhost:4200` 
 The supplied Development backend seeds this local-only Admin account:
 
 ```text
-Email: admin@rentmaster.local
-Password: RentMasterAdmin@2026!
+Admin: admin@rentmaster.local / RentMasterAdmin@2026!
+Owner: owner@rentmaster.local / RentMasterDemo@2026!
+Tenant: tenant@rentmaster.local / RentMasterDemo@2026!
 ```
 
 Sign in with it to access:
@@ -131,7 +134,9 @@ Before production release:
 - KYC is required for an Owner to create a property and for a Tenant to apply.
 - Aadhaar and Passport are accepted; any one approved document completes verification.
 - Exact street addresses are not returned by public property endpoints.
-- Accepting an application creates a pending tenancy; the Tenant must confirm it.
+- Accepting an application creates a pending tenancy and reserves the property; the Tenant must confirm it before the property becomes occupied.
+- Planned lease end is optional and never closes a tenancy automatically. Closure uses a separately requested and mutually approved move-out date.
+- Chat is available only to the property owner and the linked tenant; application and tenancy screens open the exact linked conversation, and workflow changes appear as system messages.
 - Reviews are accepted only after a tenancy reaches `Ended`.
 - Owner-to-Tenant review categories differ from Tenant-to-Owner categories.
 - Property updates send the backend `rowVersion` value for optimistic concurrency.

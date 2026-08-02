@@ -75,7 +75,7 @@ import { ErrorMessageService } from '../../core/services/error-message.service';
               <span>Password</span>
               <input type="password" formControlName="password" autocomplete="new-password" placeholder="Create a strong password">
               @if (form.controls.password.touched && form.controls.password.invalid) {
-                <small class="field-error">Use at least 8 characters with upper, lower, number and symbol.</small>
+                <small class="field-error">Use at least 10 characters with uppercase, lowercase, number and symbol.</small>
               }
             </label>
 
@@ -104,7 +104,7 @@ export class RegisterComponent {
     fullName: ['', [Validators.required, Validators.maxLength(150)]],
     email: ['', [Validators.required, Validators.email]],
     phoneNumber: ['', [Validators.required, Validators.pattern(/^[+0-9][0-9\s-]{7,19}$/)]],
-    password: ['', [Validators.required, Validators.minLength(8)]]
+    password: ['', [Validators.required, Validators.minLength(10), Validators.pattern(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{10,}$/)]]
   });
 
   submit(): void {

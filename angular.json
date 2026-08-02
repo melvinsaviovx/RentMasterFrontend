@@ -30,10 +30,7 @@
               "src/styles.css"
             ],
             "outputPath": "dist/rent-master-frontend",
-            "index": "src/index.html",
-            "polyfills": [
-              "zone.js"
-            ]
+            "index": "src/index.html"
           },
           "configurations": {
             "production": {

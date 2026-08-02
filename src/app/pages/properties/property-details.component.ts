@@ -1,11 +1,12 @@
 import { CurrencyPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { PropertyService } from '../../core/services/property.service';
 import { ApplicationService } from '../../core/services/application.service';
 import { AuthService } from '../../core/services/auth.service';
+import { ChatService } from '../../core/services/chat.service';
 import { ErrorMessageService } from '../../core/services/error-message.service';
 import { PublicPropertyDetailsDto } from '../../models/api.models';
 
@@ -26,8 +27,19 @@ import { PublicPropertyDetailsDto } from '../../models/api.models';
           <p>{{ item.locality }}, {{ item.city }}, {{ item.state }} {{ item.postalCode }}</p>
           <div class="detail-price">{{ item.monthlyRent | currency:'INR':'symbol':'1.0-0' }}<small> per month</small></div>
           <div class="property-features large"><span>◫ {{ item.bedrooms }} bedrooms</span><span>◩ {{ item.bathrooms }} bathrooms</span><span>◆ {{ item.securityDeposit | currency:'INR':'symbol':'1.0-0' }} deposit</span></div>
+          @if (auth.hasAnyRole(['Tenant'])) {
+            <div class="inline-actions">
+              <button class="button secondary" type="button" [disabled]="openingChat()" (click)="messageOwner()">
+                {{ openingChat() ? 'Opening…' : 'Message owner' }}
+              </button>
+              <a class="button ghost" [routerLink]="['/reputation']" [queryParams]="{ code: item.ownerProfileCode }">Owner reputation</a>
+            </div>
+          }
         </div>
       </header>
+
+      @if (error()) { <div class="alert error" role="alert">{{ error() }}</div> }
+      @if (success()) { <div class="alert success" role="status">{{ success() }}</div> }
 
       <section class="detail-grid">
         <article class="panel">
@@ -41,17 +53,26 @@ import { PublicPropertyDetailsDto } from '../../models/api.models';
           <article class="panel apply-panel">
             <span class="eyebrow">Rental application</span><h2>Apply for this property</h2>
             @if (item.hasActiveApplication) {
-              <div class="notice-card success-notice"><div class="notice-icon">✓</div><div><strong>Application already active</strong><p>View its current status from My Applications.</p></div></div>
-              <a class="button secondary wide" routerLink="/applications">View my applications</a>
+              <div class="notice-card success-notice"><div class="notice-icon">✓</div><div><strong>Application already active</strong><p>Continue the discussion in Messages and view the decision in My Applications.</p></div></div>
+              <div class="inline-actions"><a class="button secondary" routerLink="/applications">View application</a><button class="button ghost" type="button" (click)="messageOwner()">Open messages</button></div>
             } @else {
-              @if (error()) { <div class="alert error">{{ error() }}</div> }
-              @if (success()) { <div class="alert success">{{ success() }}</div> }
               <form [formGroup]="form" (ngSubmit)="apply()">
-                <div class="form-grid two"><label class="field"><span>Move-in date</span><input type="date" formControlName="expectedMoveInDate"></label><label class="field"><span>Expected move-out</span><input type="date" formControlName="expectedMoveOutDate"></label></div>
+                <div class="form-grid two">
+                  <label class="field">
+                    <span>Preferred move-in date</span>
+                    <input type="date" formControlName="expectedMoveInDate" [min]="today">
+                    @if (form.controls.expectedMoveInDate.touched && form.controls.expectedMoveInDate.invalid) { <small class="field-error">Choose today or a future date.</small> }
+                  </label>
+                  <label class="field">
+                    <span>Planned lease end (optional)</span>
+                    <input type="date" formControlName="expectedMoveOutDate" [min]="minimumMoveOutDate()">
+                    <small class="form-hint">This does not automatically close the tenancy.</small>
+                  </label>
+                </div>
                 <label class="field"><span>Number of occupants</span><input type="number" min="1" max="30" formControlName="occupantCount"></label>
-                <label class="field"><span>Message to owner</span><textarea rows="5" maxlength="1000" formControlName="message" placeholder="Introduce yourself and share relevant rental details."></textarea></label>
+                <label class="field"><span>Message to owner</span><textarea rows="5" maxlength="1000" formControlName="message" placeholder="Introduce yourself, occupation, occupants and preferred move-in date."></textarea></label>
                 <button class="button primary wide" type="submit" [disabled]="submitting()">{{ submitting() ? 'Submitting…' : 'Submit application' }}</button>
-                <small class="form-hint">You must complete KYC before the backend accepts an application.</small>
+                <small class="form-hint">For local/UAT, identity verification is manually approved by the admin account.</small>
               </form>
             }
           </article>
@@ -66,8 +87,10 @@ import { PublicPropertyDetailsDto } from '../../models/api.models';
 export class PropertyDetailsComponent {
   readonly auth = inject(AuthService);
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly properties = inject(PropertyService);
   private readonly applications = inject(ApplicationService);
+  private readonly chat = inject(ChatService);
   private readonly errors = inject(ErrorMessageService);
   private readonly fb = inject(FormBuilder);
   private readonly propertyId = this.route.snapshot.paramMap.get('id') ?? '';
@@ -75,27 +98,77 @@ export class PropertyDetailsComponent {
   readonly property = signal<PublicPropertyDetailsDto | null>(null);
   readonly loading = signal(true);
   readonly submitting = signal(false);
+  readonly openingChat = signal(false);
   readonly error = signal('');
   readonly success = signal('');
+  readonly today = this.localDateString(new Date());
   readonly form = this.fb.nonNullable.group({
-    expectedMoveInDate: ['', Validators.required], expectedMoveOutDate: [''], occupantCount: [1, [Validators.required, Validators.min(1), Validators.max(30)]], message: ['', [Validators.required, Validators.maxLength(1000)]]
+    expectedMoveInDate: [this.today, Validators.required],
+    expectedMoveOutDate: [''],
+    occupantCount: [1, [Validators.required, Validators.min(1), Validators.max(30)]],
+    message: ['', [Validators.required, Validators.maxLength(1000)]]
   });
 
   constructor() { this.load(); }
 
+  minimumMoveOutDate(): string {
+    const moveIn = this.form.controls.expectedMoveInDate.value || this.today;
+    const date = new Date(`${moveIn}T00:00:00`);
+    date.setDate(date.getDate() + 1);
+    return this.localDateString(date);
+  }
+
+  messageOwner(): void {
+    this.openingChat.set(true);
+    this.error.set('');
+    this.chat.openForProperty(this.propertyId).pipe(finalize(() => this.openingChat.set(false))).subscribe({
+      next: (conversation) => void this.router.navigate(['/messages'], { queryParams: { conversation: conversation.id } }),
+      error: (error: unknown) => this.error.set(this.errors.getMessage(error))
+    });
+  }
+
   apply(): void {
-    if (this.form.invalid) { this.form.markAllAsTouched(); this.error.set('Complete all required application fields.'); return; }
+    this.error.set('');
+    this.success.set('');
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      this.error.set('Complete all required application fields.');
+      return;
+    }
+
     const value = this.form.getRawValue();
-    this.submitting.set(true); this.error.set(''); this.success.set('');
-    this.applications.apply(this.propertyId, { ...value, expectedMoveOutDate: value.expectedMoveOutDate || null }).pipe(finalize(() => this.submitting.set(false))).subscribe({
-      next: () => { this.success.set('Application submitted successfully.'); this.load(); },
+    if (value.expectedMoveInDate < this.today) {
+      this.error.set('Preferred move-in date cannot be in the past.');
+      return;
+    }
+    if (value.expectedMoveOutDate && value.expectedMoveOutDate <= value.expectedMoveInDate) {
+      this.error.set('Planned lease end must be after the move-in date.');
+      return;
+    }
+
+    this.submitting.set(true);
+    this.applications.apply(this.propertyId, {
+      ...value,
+      message: value.message.trim(),
+      expectedMoveOutDate: value.expectedMoveOutDate || null
+    }).pipe(finalize(() => this.submitting.set(false))).subscribe({
+      next: () => {
+        this.success.set('Application submitted. A property conversation is ready in Messages.');
+        this.load();
+      },
       error: (error: unknown) => this.error.set(this.errors.getMessage(error))
     });
   }
 
   private load(): void {
     this.properties.getDetails(this.propertyId).pipe(finalize(() => this.loading.set(false))).subscribe({
-      next: (property) => this.property.set(property), error: (error: unknown) => this.error.set(this.errors.getMessage(error))
+      next: (property) => this.property.set(property),
+      error: (error: unknown) => this.error.set(this.errors.getMessage(error))
     });
+  }
+
+  private localDateString(value: Date): string {
+    const local = new Date(value.getTime() - value.getTimezoneOffset() * 60_000);
+    return local.toISOString().slice(0, 10);
   }
 }

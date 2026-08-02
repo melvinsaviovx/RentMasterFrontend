@@ -1,0 +1,256 @@
+export type AppRole = 'Owner' | 'Tenant' | 'Admin' | 'Moderator';
+
+export enum IdentityDocumentType {
+  Aadhaar = 1,
+  Passport = 2
+}
+
+export enum VerificationStatus {
+  Pending = 1,
+  Verified = 2,
+  Rejected = 3
+}
+
+export enum PropertyStatus {
+  Draft = 1,
+  Published = 2,
+  Occupied = 3,
+  Inactive = 4
+}
+
+export enum RentalApplicationStatus {
+  Submitted = 1,
+  Shortlisted = 2,
+  Accepted = 3,
+  Rejected = 4,
+  Withdrawn = 5,
+  Closed = 6
+}
+
+export enum TenancyStatus {
+  PendingTenantConfirmation = 1,
+  Active = 2,
+  EndRequested = 3,
+  Ended = 4,
+  Cancelled = 5
+}
+
+export enum ReviewDirection {
+  OwnerToTenant = 1,
+  TenantToOwner = 2
+}
+
+export interface PagedResult<T> {
+  items: T[];
+  page: number;
+  pageSize: number;
+  totalCount: number;
+}
+
+export interface RegisterRequest {
+  fullName: string;
+  email: string;
+  phoneNumber: string;
+  password: string;
+  role: 'Owner' | 'Tenant';
+}
+
+export interface LoginRequest {
+  email: string;
+  password: string;
+}
+
+export interface AuthResponse {
+  accessToken: string;
+  accessTokenExpiresAtUtc: string;
+  refreshToken: string;
+  refreshTokenExpiresAtUtc: string;
+  userId: string;
+  publicProfileCode: string;
+  email: string;
+  roles: AppRole[];
+}
+
+export interface IdentityDocumentDto {
+  id: string;
+  documentType: IdentityDocumentType;
+  maskedNumber: string;
+  status: VerificationStatus;
+  rejectionReason: string | null;
+  submittedAtUtc: string;
+  reviewedAtUtc: string | null;
+}
+
+export interface VerificationStatusDto {
+  isComplete: boolean;
+  documents: IdentityDocumentDto[];
+  requiredDocuments: IdentityDocumentType[];
+  minimumVerifiedDocuments: number;
+}
+
+export interface PendingIdentityDocumentDto {
+  id: string;
+  userId: string;
+  userFullName: string;
+  userEmail: string;
+  documentType: IdentityDocumentType;
+  maskedNumber: string;
+  originalFileName: string;
+  contentType: string;
+  sizeBytes: number;
+  submittedAtUtc: string;
+}
+
+export interface CreatePropertyRequest {
+  title: string;
+  addressLine1: string;
+  locality: string;
+  city: string;
+  state: string;
+  postalCode: string;
+  monthlyRent: number;
+  securityDeposit: number;
+  bedrooms: number;
+  bathrooms: number;
+  publish: boolean;
+}
+
+export interface UpdatePropertyRequest extends Omit<CreatePropertyRequest, 'publish'> {
+  status: PropertyStatus;
+  rowVersion: string;
+}
+
+export interface OwnerPropertyDto {
+  id: string;
+  title: string;
+  addressLine1: string;
+  locality: string;
+  city: string;
+  state: string;
+  postalCode: string;
+  monthlyRent: number;
+  securityDeposit: number;
+  bedrooms: number;
+  bathrooms: number;
+  status: PropertyStatus;
+  rowVersion: string;
+}
+
+export interface PublicPropertyDto {
+  id: string;
+  ownerProfileCode: string;
+  title: string;
+  locality: string;
+  city: string;
+  state: string;
+  postalCode: string;
+  monthlyRent: number;
+  securityDeposit: number;
+  bedrooms: number;
+  bathrooms: number;
+}
+
+export interface PublicPropertyDetailsDto extends PublicPropertyDto {
+  status: PropertyStatus;
+  hasActiveApplication: boolean;
+}
+
+export interface PropertySearchParams {
+  city?: string;
+  locality?: string;
+  maximumRent?: number | null;
+  minimumBedrooms?: number | null;
+  page?: number;
+  pageSize?: number;
+}
+
+export interface CreateRentalApplicationRequest {
+  expectedMoveInDate: string;
+  expectedMoveOutDate: string | null;
+  occupantCount: number;
+  message: string;
+}
+
+export interface RentalApplicationDto {
+  id: string;
+  propertyId: string;
+  propertyTitle: string;
+  tenantProfileCode: string;
+  tenantDisplayName: string;
+  expectedMoveInDate: string;
+  expectedMoveOutDate: string | null;
+  occupantCount: number;
+  message: string;
+  status: RentalApplicationStatus;
+  tenancyId: string | null;
+  createdAtUtc: string;
+  rowVersion: string;
+}
+
+export interface TenancyDto {
+  id: string;
+  propertyId: string;
+  propertyTitle: string;
+  ownerUserId: string;
+  tenantUserId: string;
+  startDate: string;
+  expectedEndDate: string | null;
+  actualEndDate: string | null;
+  agreedMonthlyRent: number;
+  agreedSecurityDeposit: number;
+  status: TenancyStatus;
+  createdAtUtc: string;
+}
+
+export interface ReviewScoreDto {
+  category: string;
+  score: number;
+}
+
+export interface PublicReviewDto {
+  id: string;
+  direction: ReviewDirection;
+  reviewerType: string;
+  overallRating: number;
+  scores: ReviewScoreDto[];
+  comment: string | null;
+  publishedAtUtc: string;
+  isDisputed: boolean;
+}
+
+export interface ReputationProfileDto {
+  publicProfileCode: string;
+  displayName: string;
+  roles: AppRole[];
+  averageRating: number | null;
+  totalPublishedReviews: number;
+  reviews: PagedResult<PublicReviewDto>;
+}
+
+export interface SubmitReviewRequest {
+  tenancyId: string;
+  overallRating: number;
+  categoryScores: Record<string, number>;
+  comment: string | null;
+}
+
+export interface PendingReviewDto {
+  id: string;
+  tenancyId: string;
+  reviewerUserId: string;
+  subjectUserId: string;
+  direction: ReviewDirection;
+  overallRating: number;
+  scores: ReviewScoreDto[];
+  comment: string | null;
+  submittedAtUtc: string;
+}
+
+export interface ProblemDetails {
+  type?: string;
+  title?: string;
+  status?: number;
+  detail?: string;
+  errors?: Record<string, string[]>;
+  traceId?: string;
+}

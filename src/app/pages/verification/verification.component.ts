@@ -47,7 +47,7 @@ import { documentTypeLabel, statusClass, verificationStatusLabel } from '../../s
       <div class="notice-icon">i</div>
       <div>
         <strong>Your privacy matters</strong>
-        <p>The document number is stored as a keyed hash plus the masked last four digits. The private file is stored only for moderation. Upload PDF, JPEG or PNG files up to 5 MB.</p>
+        <p>Your complete document number is encrypted and can be viewed only by authorised identity reviewers. Other owners and tenants cannot see it. Upload a PDF, JPEG or PNG file up to 5 MB.</p>
       </div>
     </section>
 
@@ -55,7 +55,7 @@ import { documentTypeLabel, statusClass, verificationStatusLabel } from '../../s
       <div class="notice-icon">✓</div>
       <div>
         <strong>Who reviews the document?</strong>
-        <p>A signed-in user with the <b>Admin</b> or <b>Moderator</b> role opens the protected file, checks that it is readable and matches the submitted identity information, and then approves or rejects it with a reason. Owners and tenants cannot access another user's KYC file.</p>
+        <p>An authorised Rent Master reviewer opens the protected file, checks that it is readable and matches the submitted details, and then approves it or returns it with a clear reason. Owners and tenants cannot access another user’s identity file.</p>
       </div>
     </section>
 
@@ -85,7 +85,7 @@ import { documentTypeLabel, statusClass, verificationStatusLabel } from '../../s
 
             @if (documentFor(type); as document) {
               <div class="document-summary">
-                <div><span>Masked number</span><strong>{{ document.maskedNumber }}</strong></div>
+                <div><span>Document number</span><strong>{{ document.documentNumber }}</strong></div>
                 <div><span>Submitted</span><strong>{{ document.submittedAtUtc | date:'mediumDate' }}</strong></div>
                 @if (document.reviewedAtUtc) {
                   <div class="span-two"><span>Reviewed</span><strong>{{ document.reviewedAtUtc | date:'medium' }}</strong></div>
@@ -93,7 +93,7 @@ import { documentTypeLabel, statusClass, verificationStatusLabel } from '../../s
               </div>
 
               @if (document.status === VerificationStatus.Pending) {
-                <div class="pending-message">⌛ Waiting for an Admin or Moderator to review this document.</div>
+                <div class="pending-message">⌛ Waiting for an authorised reviewer to check this document.</div>
               }
               @if (document.status === VerificationStatus.Rejected) {
                 <div class="alert error compact"><strong>Rejected:</strong> {{ document.rejectionReason || 'No reason was provided.' }}</div>
@@ -287,7 +287,7 @@ export class VerificationComponent {
       finalize(() => this.uploadingType.set(null))
     ).subscribe({
       next: () => {
-        this.success.set(`${documentTypeLabel[type]} was submitted. An Admin or Moderator can now review it.`);
+        this.success.set(`${documentTypeLabel[type]} was submitted and is waiting for review.`);
         numberControl.reset('');
         consentControl.reset(false);
         this.selectedFiles.update((files) => ({ ...files, [type]: undefined }));

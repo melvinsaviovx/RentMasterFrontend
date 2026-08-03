@@ -4,7 +4,6 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { AuthService } from '../../core/services/auth.service';
 import { ErrorMessageService } from '../../core/services/error-message.service';
-import { environment } from '../../../environments/environment';
 
 @Component({
   selector: 'app-login',
@@ -13,15 +12,20 @@ import { environment } from '../../../environments/environment';
   template: `
     <main class="auth-page">
       <section class="auth-panel auth-visual">
-        <a class="auth-brand" routerLink="/auth/login" aria-label="Rent Master home"><img src="/assets/brand/rent-master-logo-lockup.png" alt="Rent Master — Manage. Secure. Grow."></a>
+        <a class="auth-brand" routerLink="/auth/login" aria-label="Rent Master home">
+          <span class="auth-brand-mark"><img src="/assets/brand/rent-master-icon.png" alt=""></span>
+          <span class="auth-brand-copy"><strong>Rent Master</strong><small>Manage · Secure · Grow</small></span>
+        </a>
+
         <div class="auth-hero-copy">
-          <span class="eyebrow">Trusted rental relationships</span>
-          <h1>Manage homes, applications and tenancies securely.</h1>
-          <p>One portal for verified owners, tenants and platform moderators.</p>
+          <span class="eyebrow">A clearer rental experience</span>
+          <h1>Manage every rental relationship from one trusted workspace.</h1>
+          <p>Discover homes, review applications, keep conversations organised and maintain a reliable tenancy history.</p>
+
           <div class="feature-list">
-            <div><b>✓</b><span><strong>Private KYC</strong><small>Documents remain hidden from owners and tenants.</small></span></div>
-            <div><b>✓</b><span><strong>Verified tenancy flow</strong><small>Applications, confirmation and closure in one place.</small></span></div>
-            <div><b>✓</b><span><strong>Fair reputation</strong><small>Reviews unlock only after a tenancy ends.</small></span></div>
+            <div><b aria-hidden="true">01</b><span><strong>Verified profiles</strong><small>Identity documents remain private while verification status stays visible.</small></span></div>
+            <div><b aria-hidden="true">02</b><span><strong>Contextual messages</strong><small>Every conversation stays connected to the relevant property and tenancy.</small></span></div>
+            <div><b aria-hidden="true">03</b><span><strong>Fair rental history</strong><small>Reviews are linked to completed tenancies and moderated before publication.</small></span></div>
           </div>
         </div>
       </section>
@@ -29,8 +33,8 @@ import { environment } from '../../../environments/environment';
       <section class="auth-panel auth-form-panel">
         <div class="auth-card">
           <span class="eyebrow">Welcome back</span>
-          <h2>Sign in to Rent Master</h2>
-          <p class="muted">Use the email and password registered with your account.</p>
+          <h2>Sign in to your account</h2>
+          <p class="muted">Enter the email address and password used when you registered.</p>
 
           @if (error()) {
             <div class="alert error" role="alert">{{ error() }}</div>
@@ -39,7 +43,12 @@ import { environment } from '../../../environments/environment';
           <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
             <label class="field">
               <span>Email address</span>
-              <input type="email" formControlName="email" autocomplete="email" placeholder="you@example.com">
+              <input
+                type="email"
+                formControlName="email"
+                autocomplete="email"
+                inputmode="email"
+                placeholder="name@example.com">
               @if (form.controls.email.touched && form.controls.email.invalid) {
                 <small class="field-error">Enter a valid email address.</small>
               }
@@ -47,7 +56,20 @@ import { environment } from '../../../environments/environment';
 
             <label class="field">
               <span>Password</span>
-              <input type="password" formControlName="password" autocomplete="current-password" placeholder="Your password">
+              <span class="password-field">
+                <input
+                  [type]="showPassword() ? 'text' : 'password'"
+                  formControlName="password"
+                  autocomplete="current-password"
+                  placeholder="Enter your password">
+                <button
+                  type="button"
+                  class="password-toggle"
+                  [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+                  (click)="showPassword.set(!showPassword())">
+                  {{ showPassword() ? 'Hide' : 'Show' }}
+                </button>
+              </span>
               @if (form.controls.password.touched && form.controls.password.invalid) {
                 <small class="field-error">Password is required.</small>
               }
@@ -58,19 +80,8 @@ import { environment } from '../../../environments/environment';
             </button>
           </form>
 
-          @if (!isProduction) {
-            <section class="uat-account-panel" aria-label="Local UAT accounts">
-              <strong>Local/UAT demo sign-in</strong>
-              <div class="uat-account-grid">
-                <button class="uat-account" type="button" (click)="useDemo('Admin')"><strong>Admin</strong><small>admin@rentmaster.local</small></button>
-                <button class="uat-account" type="button" (click)="useDemo('Owner')"><strong>Owner</strong><small>owner@rentmaster.local</small></button>
-                <button class="uat-account" type="button" (click)="useDemo('Tenant')"><strong>Tenant</strong><small>tenant@rentmaster.local</small></button>
-              </div>
-              <small class="form-hint">Click an account to fill its local seeded credentials.</small>
-            </section>
-          }
-
           <p class="auth-switch">New to Rent Master? <a routerLink="/auth/register">Create an account</a></p>
+        <p class="auth-copyright">© 2026 AvioInfotech. All rights reserved.</p>
         </div>
       </section>
     </main>
@@ -78,7 +89,6 @@ import { environment } from '../../../environments/environment';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class LoginComponent {
-  readonly isProduction = environment.production;
   private readonly fb = inject(FormBuilder);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
@@ -87,19 +97,11 @@ export class LoginComponent {
 
   readonly loading = signal(false);
   readonly error = signal('');
+  readonly showPassword = signal(false);
   readonly form = this.fb.nonNullable.group({
     email: ['', [Validators.required, Validators.email]],
     password: ['', Validators.required]
   });
-
-
-  useDemo(role: 'Admin' | 'Owner' | 'Tenant'): void {
-    const credentials = role === 'Admin'
-      ? { email: 'admin@rentmaster.local', password: 'RentMasterAdmin@2026!' }
-      : { email: `${role.toLowerCase()}@rentmaster.local`, password: 'RentMasterDemo@2026!' };
-    this.form.setValue(credentials);
-    this.error.set('');
-  }
 
   submit(): void {
     if (this.form.invalid) {
@@ -107,13 +109,17 @@ export class LoginComponent {
       return;
     }
 
+    const raw = this.form.getRawValue();
     this.loading.set(true);
     this.error.set('');
-    this.auth.login(this.form.getRawValue()).pipe(
+    this.auth.login({ email: raw.email.trim().toLowerCase(), password: raw.password }).pipe(
       finalize(() => this.loading.set(false))
     ).subscribe({
       next: () => {
-        const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl') || '/dashboard';
+        const requestedReturnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
+        const returnUrl = requestedReturnUrl?.startsWith('/') && !requestedReturnUrl.startsWith('//')
+          ? requestedReturnUrl
+          : '/dashboard';
         void this.router.navigateByUrl(returnUrl);
       },
       error: (error: unknown) => this.error.set(this.errors.getMessage(error))

@@ -19,13 +19,13 @@ export class ApplicationService {
     );
   }
 
-  getMine(page = 1, pageSize = 50): Observable<PagedResult<RentalApplicationDto>> {
+  getMine(page = 1, pageSize = 100): Observable<PagedResult<RentalApplicationDto>> {
     return this.http.get<PagedResult<RentalApplicationDto>>(`${environment.apiBaseUrl}/applications/mine`, {
       params: { page, pageSize }
     });
   }
 
-  getForProperty(propertyId: string, page = 1, pageSize = 50): Observable<PagedResult<RentalApplicationDto>> {
+  getForProperty(propertyId: string, page = 1, pageSize = 100): Observable<PagedResult<RentalApplicationDto>> {
     return this.http.get<PagedResult<RentalApplicationDto>>(
       `${environment.apiBaseUrl}/properties/${propertyId}/applications`,
       { params: { page, pageSize } }

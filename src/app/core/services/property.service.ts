@@ -9,7 +9,8 @@ import {
   PropertySearchParams,
   PublicPropertyDetailsDto,
   PublicPropertyDto,
-  UpdatePropertyRequest
+  UpdatePropertyRequest,
+  PropertyPhotoDto
 } from '../../models/api.models';
 
 @Injectable({ providedIn: 'root' })
@@ -33,7 +34,7 @@ export class PropertyService {
     return this.http.get<PublicPropertyDetailsDto>(`${environment.apiBaseUrl}/properties/${id}`);
   }
 
-  getMine(page = 1, pageSize = 50): Observable<PagedResult<OwnerPropertyDto>> {
+  getMine(page = 1, pageSize = 100): Observable<PagedResult<OwnerPropertyDto>> {
     return this.http.get<PagedResult<OwnerPropertyDto>>(`${environment.apiBaseUrl}/properties/mine`, {
       params: { page, pageSize }
     });
@@ -45,6 +46,24 @@ export class PropertyService {
 
   update(id: string, request: UpdatePropertyRequest): Observable<OwnerPropertyDto> {
     return this.http.put<OwnerPropertyDto>(`${environment.apiBaseUrl}/properties/${id}`, request);
+  }
+
+  uploadPhoto(propertyId: string, file: File): Observable<PropertyPhotoDto> {
+    const form = new FormData();
+    form.append('file', file, file.name);
+    return this.http.post<PropertyPhotoDto>(`${environment.apiBaseUrl}/properties/${propertyId}/photos`, form);
+  }
+
+  deletePhoto(propertyId: string, photoId: string): Observable<void> {
+    return this.http.delete<void>(`${environment.apiBaseUrl}/properties/${propertyId}/photos/${photoId}`);
+  }
+
+  getPhoto(propertyId: string, photoId: string): Observable<Blob> {
+    return this.http.get(`${environment.apiBaseUrl}/properties/${propertyId}/photos/${photoId}`, { responseType: 'blob' });
+  }
+
+  photoUrl(propertyId: string, photoId: string): string {
+    return `${environment.apiBaseUrl}/properties/${propertyId}/photos/${photoId}`;
   }
 
   delete(id: string): Observable<void> {

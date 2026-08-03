@@ -44,7 +44,7 @@ export class AuthService {
 
     const refreshToken = this.sessionSignal()?.refreshToken;
     if (!refreshToken) {
-      return throwError(() => new Error('No refresh token is available.'));
+      return throwError(() => new Error('Your sign-in has expired. Please sign in again.'));
     }
 
     this.refreshRequest$ = this.http
@@ -52,7 +52,7 @@ export class AuthService {
       .pipe(
         tap((session) => this.storeSession(session)),
         catchError((error: unknown) => {
-          this.clearSession();
+          this.finishLogout();
           return throwError(() => error);
         }),
         finalize(() => (this.refreshRequest$ = null)),
@@ -84,11 +84,13 @@ export class AuthService {
 
   private storeSession(session: AuthResponse): void {
     this.sessionSignal.set(session);
-    localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+    sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
+    localStorage.removeItem(SESSION_KEY);
   }
 
   private clearSession(): void {
     this.sessionSignal.set(null);
+    sessionStorage.removeItem(SESSION_KEY);
     localStorage.removeItem(SESSION_KEY);
   }
 
@@ -99,17 +101,21 @@ export class AuthService {
 
   private readStoredSession(): AuthResponse | null {
     try {
-      const raw = localStorage.getItem(SESSION_KEY);
-      if (!raw) {
-        return null;
-      }
+      // Sessions intentionally last only for the current browser tab/window.
+      // Remove any token left by older builds that used persistent local storage.
+      localStorage.removeItem(SESSION_KEY);
+      const raw = sessionStorage.getItem(SESSION_KEY);
+      if (!raw) return null;
+
       const session = JSON.parse(raw) as AuthResponse;
-      if (!session.refreshToken || new Date(session.refreshTokenExpiresAtUtc).getTime() <= Date.now()) {
-        localStorage.removeItem(SESSION_KEY);
+      const refreshExpiry = new Date(session.refreshTokenExpiresAtUtc).getTime();
+      if (!session.accessToken || !session.refreshToken || !Number.isFinite(refreshExpiry) || refreshExpiry <= Date.now()) {
+        sessionStorage.removeItem(SESSION_KEY);
         return null;
       }
       return session;
     } catch {
+      sessionStorage.removeItem(SESSION_KEY);
       localStorage.removeItem(SESSION_KEY);
       return null;
     }

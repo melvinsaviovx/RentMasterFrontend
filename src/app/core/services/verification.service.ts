@@ -7,6 +7,7 @@ import {
   IdentityDocumentType,
   PagedResult,
   PendingIdentityDocumentDto,
+  VerifiedIdentityUserDto,
   VerificationStatusDto
 } from '../../models/api.models';
 
@@ -36,6 +37,13 @@ export class VerificationService {
   getPending(page = 1, pageSize = 20): Observable<PagedResult<PendingIdentityDocumentDto>> {
     return this.http.get<PagedResult<PendingIdentityDocumentDto>>(
       `${environment.apiBaseUrl}/admin/verification/pending`,
+      { params: { page, pageSize } }
+    );
+  }
+
+  getVerifiedUsers(page = 1, pageSize = 100): Observable<PagedResult<VerifiedIdentityUserDto>> {
+    return this.http.get<PagedResult<VerifiedIdentityUserDto>>(
+      `${environment.apiBaseUrl}/admin/verification/verified-users`,
       { params: { page, pageSize } }
     );
   }

@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import {
   PagedResult,
-  PendingReviewDto,
+  DisputedReviewDto,
   SubmitReviewRequest
 } from '../../models/api.models';
 
@@ -20,16 +20,16 @@ export class ReviewService {
     return this.http.post<void>(`${environment.apiBaseUrl}/reviews/${reviewId}/dispute`, { reason });
   }
 
-  getPending(page = 1, pageSize = 20): Observable<PagedResult<PendingReviewDto>> {
-    return this.http.get<PagedResult<PendingReviewDto>>(`${environment.apiBaseUrl}/admin/reviews/pending`, {
+  getDisputed(page = 1, pageSize = 20): Observable<PagedResult<DisputedReviewDto>> {
+    return this.http.get<PagedResult<DisputedReviewDto>>(`${environment.apiBaseUrl}/admin/reviews/disputed`, {
       params: { page, pageSize }
     });
   }
 
-  decide(reviewId: string, publish: boolean, reason: string | null): Observable<void> {
-    return this.http.post<void>(`${environment.apiBaseUrl}/admin/reviews/${reviewId}/decision`, {
-      publish,
-      reason
+  resolveDispute(reviewId: string, republish: boolean, resolution: string): Observable<void> {
+    return this.http.post<void>(`${environment.apiBaseUrl}/admin/reviews/${reviewId}/resolve-dispute`, {
+      republish,
+      resolution
     });
   }
 }

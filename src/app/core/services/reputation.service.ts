@@ -8,6 +8,12 @@ import { ReputationProfileDto } from '../../models/api.models';
 export class ReputationService {
   private readonly http = inject(HttpClient);
 
+  getMine(page = 1, pageSize = 20): Observable<ReputationProfileDto> {
+    return this.http.get<ReputationProfileDto>(`${environment.apiBaseUrl}/reputation/me`, {
+      params: { page, pageSize }
+    });
+  }
+
   getByCode(profileCode: string, page = 1, pageSize = 20): Observable<ReputationProfileDto> {
     return this.http.get<ReputationProfileDto>(
       `${environment.apiBaseUrl}/reputation/${encodeURIComponent(profileCode.trim())}`,

@@ -34,7 +34,8 @@ export enum TenancyStatus {
   EndRequested = 3,
   Ended = 4,
   Cancelled = 5,
-  EndScheduled = 6
+  EndScheduled = 6,
+  Scheduled = 7
 }
 
 export enum ReviewDirection {
@@ -76,7 +77,7 @@ export interface AuthResponse {
 export interface IdentityDocumentDto {
   id: string;
   documentType: IdentityDocumentType;
-  maskedNumber: string;
+  documentNumber: string;
   status: VerificationStatus;
   rejectionReason: string | null;
   submittedAtUtc: string;
@@ -96,11 +97,39 @@ export interface PendingIdentityDocumentDto {
   userFullName: string;
   userEmail: string;
   documentType: IdentityDocumentType;
-  maskedNumber: string;
+  documentNumber: string;
   originalFileName: string;
   contentType: string;
   sizeBytes: number;
   submittedAtUtc: string;
+}
+
+export interface VerifiedIdentityDocumentDto {
+  id: string;
+  documentType: IdentityDocumentType;
+  documentNumber: string;
+  originalFileName: string;
+  contentType: string;
+  verifiedAtUtc: string;
+}
+
+export interface VerifiedIdentityUserDto {
+  userId: string;
+  userFullName: string;
+  userEmail: string;
+  userPhoneNumber: string;
+  roles: AppRole[];
+  publicProfileCode: string;
+  verifiedAtUtc: string;
+  documents: VerifiedIdentityDocumentDto[];
+}
+
+export interface PropertyPhotoDto {
+  id: string;
+  originalFileName: string;
+  contentType: string;
+  sizeBytes: number;
+  sortOrder: number;
 }
 
 export interface CreatePropertyRequest {
@@ -135,6 +164,8 @@ export interface OwnerPropertyDto {
   bedrooms: number;
   bathrooms: number;
   status: PropertyStatus;
+  coverPhotoId: string | null;
+  photoCount: number;
   rowVersion: string;
 }
 
@@ -150,11 +181,13 @@ export interface PublicPropertyDto {
   securityDeposit: number;
   bedrooms: number;
   bathrooms: number;
+  coverPhotoId: string | null;
 }
 
 export interface PublicPropertyDetailsDto extends PublicPropertyDto {
   status: PropertyStatus;
   hasActiveApplication: boolean;
+  photos: PropertyPhotoDto[];
 }
 
 export interface PropertySearchParams {
@@ -214,6 +247,7 @@ export interface TenancyDto {
   endApprovedByUserId: string | null;
   endApprovedAtUtc: string | null;
   conversationId: string | null;
+  hasReviewed: boolean;
   createdAtUtc: string;
 }
 
@@ -258,12 +292,25 @@ export interface PublicReviewDto {
   isDisputed: boolean;
 }
 
+export interface RatingDistributionDto {
+  rating: number;
+  count: number;
+}
+
+export interface CategoryRatingAverageDto {
+  category: string;
+  average: number;
+}
+
 export interface ReputationProfileDto {
   publicProfileCode: string;
   displayName: string;
   roles: AppRole[];
+  isIdentityVerified: boolean;
   averageRating: number | null;
   totalPublishedReviews: number;
+  ratingDistribution: RatingDistributionDto[];
+  categoryAverages: CategoryRatingAverageDto[];
   reviews: PagedResult<PublicReviewDto>;
 }
 
@@ -293,4 +340,46 @@ export interface ProblemDetails {
   detail?: string;
   errors?: Record<string, string[]>;
   traceId?: string;
+}
+
+export interface DisputedReviewDto {
+  reviewId: string;
+  disputeId: string;
+  tenancyId: string;
+  reviewerUserId: string;
+  subjectUserId: string;
+  direction: ReviewDirection;
+  overallRating: number;
+  scores: ReviewScoreDto[];
+  comment: string | null;
+  disputeReason: string;
+  raisedAtUtc: string;
+}
+
+export enum SupportTicketStatus {
+  Open = 1,
+  InProgress = 2,
+  Resolved = 3,
+  Closed = 4
+}
+
+export interface CreateSupportTicketRequest {
+  category: string;
+  subject: string;
+  description: string;
+}
+
+export interface SupportTicketDto {
+  id: string;
+  userId: string;
+  userFullName: string;
+  userEmail: string;
+  category: string;
+  subject: string;
+  description: string;
+  status: SupportTicketStatus;
+  adminReply: string | null;
+  createdAtUtc: string;
+  updatedAtUtc: string;
+  resolvedAtUtc: string | null;
 }

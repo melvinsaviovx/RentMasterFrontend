@@ -29,7 +29,8 @@ export const tenancyStatusLabel: Record<TenancyStatus, string> = {
   [TenancyStatus.EndRequested]: 'End requested',
   [TenancyStatus.Ended]: 'Ended',
   [TenancyStatus.Cancelled]: 'Cancelled',
-  [TenancyStatus.EndScheduled]: 'Move-out scheduled'
+  [TenancyStatus.EndScheduled]: 'Move-out scheduled',
+  [TenancyStatus.Scheduled]: 'Move-in scheduled'
 };
 
 export const verificationStatusLabel: Record<VerificationStatus, string> = {

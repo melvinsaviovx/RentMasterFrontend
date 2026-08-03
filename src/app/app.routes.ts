@@ -19,8 +19,8 @@ export const routes: Routes = [
     canActivate: [authGuard],
     children: [
       { path: 'dashboard', loadComponent: () => import('./pages/dashboard/dashboard.component').then((m) => m.DashboardComponent) },
-      { path: 'verification', loadComponent: () => import('./pages/verification/verification.component').then((m) => m.VerificationComponent) },
-      { path: 'properties/search', loadComponent: () => import('./pages/properties/property-search.component').then((m) => m.PropertySearchComponent) },
+      { path: 'verification', canActivate: [roleGuard], data: { roles: ['Owner', 'Tenant'] }, loadComponent: () => import('./pages/verification/verification.component').then((m) => m.VerificationComponent) },
+      { path: 'properties/search', canActivate: [roleGuard], data: { roles: ['Tenant'] }, loadComponent: () => import('./pages/properties/property-search.component').then((m) => m.PropertySearchComponent) },
       { path: 'properties/:id', loadComponent: () => import('./pages/properties/property-details.component').then((m) => m.PropertyDetailsComponent) },
       {
         path: 'owner/properties',
@@ -54,13 +54,20 @@ export const routes: Routes = [
       },
       { path: 'tenancies', canActivate: [roleGuard], data: { roles: ['Owner', 'Tenant'] }, loadComponent: () => import('./pages/tenancies/tenancies.component').then((m) => m.TenanciesComponent) },
       { path: 'messages', canActivate: [roleGuard], data: { roles: ['Owner', 'Tenant'] }, loadComponent: () => import('./pages/chat/chat.component').then((m) => m.ChatComponent) },
-      { path: 'reviews/new/:tenancyId', loadComponent: () => import('./pages/reviews/review-form.component').then((m) => m.ReviewFormComponent) },
-      { path: 'reputation', loadComponent: () => import('./pages/reputation/reputation.component').then((m) => m.ReputationComponent) },
+      { path: 'reviews/new/:tenancyId', canActivate: [roleGuard], data: { roles: ['Owner', 'Tenant'] }, loadComponent: () => import('./pages/reviews/review-form.component').then((m) => m.ReviewFormComponent) },
+      { path: 'help', loadComponent: () => import('./pages/support/help-center.component').then((m) => m.HelpCenterComponent) },
+      { path: 'reputation', canActivate: [roleGuard], data: { roles: ['Owner', 'Tenant'] }, loadComponent: () => import('./pages/reputation/reputation.component').then((m) => m.ReputationComponent) },
       {
         path: 'admin/verification',
         canActivate: [roleGuard],
         data: { roles: ['Admin', 'Moderator'] },
         loadComponent: () => import('./pages/admin/admin-verification.component').then((m) => m.AdminVerificationComponent)
+      },
+      {
+        path: 'admin/support',
+        canActivate: [roleGuard],
+        data: { roles: ['Admin', 'Moderator'] },
+        loadComponent: () => import('./pages/admin/admin-support.component').then((m) => m.AdminSupportComponent)
       },
       {
         path: 'admin/reviews',

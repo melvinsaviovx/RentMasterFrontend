@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../core/services/auth.service';
 import { AppRole } from '../models/api.models';
+import { AppIconComponent } from '../shared/app-icon.component';
 
 interface NavItem {
   label: string;
@@ -13,7 +14,7 @@ interface NavItem {
 @Component({
   selector: 'app-shell',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, AppIconComponent],
   template: `
     <div class="app-shell">
       <aside class="sidebar" [class.open]="menuOpen()">
@@ -25,7 +26,7 @@ interface NavItem {
         <nav class="nav-list" aria-label="Main navigation">
           @for (item of visibleItems(); track item.route) {
             <a [routerLink]="item.route" routerLinkActive="active" (click)="closeMenu()">
-              <span class="nav-icon">{{ item.icon }}</span>
+              <span class="nav-icon"><app-icon [name]="item.icon" /></span>
               <span>{{ item.label }}</span>
             </a>
           }
@@ -37,7 +38,7 @@ interface NavItem {
             <strong>{{ auth.email() }}</strong>
             <span>{{ auth.roles().join(' · ') }}</span>
           </div>
-          <button type="button" class="icon-button" title="Log out" aria-label="Log out" (click)="auth.logout()">↪</button>
+          <button type="button" class="sidebar-logout" title="Sign out" aria-label="Sign out" (click)="auth.logout()">Sign out</button>
         </div>
       </aside>
 
@@ -47,12 +48,12 @@ interface NavItem {
 
       <main class="main-area">
         <header class="topbar">
-          <button type="button" class="menu-button" (click)="menuOpen.set(!menuOpen())" aria-label="Open navigation">☰</button>
+          <button type="button" class="menu-button" (click)="menuOpen.set(!menuOpen())" aria-label="Open navigation"><app-icon name="menu" /></button>
           <a class="mobile-brand" routerLink="/dashboard" aria-label="Rent Master dashboard">
             <img src="/assets/brand/rent-master-icon.png" alt=""><strong>Rent Master</strong>
           </a>
           <div class="topbar-role">
-            <span class="topbar-kicker">Secure rental workspace</span>
+            <span class="topbar-kicker">Rental management workspace</span>
             <strong>{{ roleWelcome() }}</strong>
           </div>
           @if (!auth.hasAnyRole(['Admin', 'Moderator'])) {
@@ -61,13 +62,14 @@ interface NavItem {
               <strong>{{ auth.profileCode() }}</strong>
             </a>
           } @else {
-            <span class="moderator-chip">Protected moderation access</span>
+            <span class="moderator-chip">Authorised review access</span>
           }
         </header>
 
         <section class="content-area">
           <router-outlet />
         </section>
+        <footer class="app-footer">© 2026 AvioInfotech. All rights reserved.</footer>
       </main>
     </div>
   `,
@@ -78,16 +80,18 @@ export class ShellComponent {
   readonly menuOpen = signal(false);
 
   private readonly navItems: NavItem[] = [
-    { label: 'Dashboard', route: '/dashboard', icon: '⌂' },
-    { label: 'Find a home', route: '/properties/search', icon: '⌕', roles: ['Tenant'] },
-    { label: 'My properties', route: '/owner/properties', icon: '▦', roles: ['Owner'] },
-    { label: 'My applications', route: '/applications', icon: '✉', roles: ['Tenant'] },
-    { label: 'Tenancies', route: '/tenancies', icon: '⌂', roles: ['Owner', 'Tenant'] },
-    { label: 'Messages', route: '/messages', icon: '✉', roles: ['Owner', 'Tenant'] },
-    { label: 'Identity verification', route: '/verification', icon: '✓', roles: ['Owner', 'Tenant'] },
-    { label: 'Reputation', route: '/reputation', icon: '★', roles: ['Owner', 'Tenant'] },
-    { label: 'KYC moderation', route: '/admin/verification', icon: '◈', roles: ['Admin', 'Moderator'] },
-    { label: 'Review moderation', route: '/admin/reviews', icon: '⚑', roles: ['Admin', 'Moderator'] }
+    { label: 'Dashboard', route: '/dashboard', icon: 'dashboard' },
+    { label: 'Find a home', route: '/properties/search', icon: 'search', roles: ['Tenant'] },
+    { label: 'My properties', route: '/owner/properties', icon: 'property', roles: ['Owner'] },
+    { label: 'My applications', route: '/applications', icon: 'application', roles: ['Tenant'] },
+    { label: 'Tenancies', route: '/tenancies', icon: 'tenancy', roles: ['Owner', 'Tenant'] },
+    { label: 'Messages', route: '/messages', icon: 'messages', roles: ['Owner', 'Tenant'] },
+    { label: 'Identity verification', route: '/verification', icon: 'verification', roles: ['Owner', 'Tenant'] },
+    { label: 'Reputation', route: '/reputation', icon: 'reputation', roles: ['Owner', 'Tenant'] },
+    { label: 'Identity reviews', route: '/admin/verification', icon: 'moderation', roles: ['Admin', 'Moderator'] },
+    { label: 'Reported reviews', route: '/admin/reviews', icon: 'review', roles: ['Admin', 'Moderator'] },
+    { label: 'Support requests', route: '/admin/support', icon: 'help', roles: ['Admin', 'Moderator'] },
+    { label: 'Help & Support', route: '/help', icon: 'help' }
   ];
 
   readonly visibleItems = computed(() => {
@@ -104,7 +108,7 @@ export class ShellComponent {
     const role = this.auth.primaryRole();
     if (role === 'Owner') return 'Owner portal';
     if (role === 'Tenant') return 'Tenant portal';
-    if (role === 'Admin' || role === 'Moderator') return 'Moderation portal';
+    if (role === 'Admin' || role === 'Moderator') return 'Admin portal';
     return 'Rent Master portal';
   });
 

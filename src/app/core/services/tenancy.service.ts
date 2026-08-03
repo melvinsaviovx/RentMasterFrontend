@@ -8,7 +8,7 @@ import { PagedResult, RequestTenancyEndRequest, TenancyDto } from '../../models/
 export class TenancyService {
   private readonly http = inject(HttpClient);
 
-  getMine(page = 1, pageSize = 50): Observable<PagedResult<TenancyDto>> {
+  getMine(page = 1, pageSize = 100): Observable<PagedResult<TenancyDto>> {
     return this.http.get<PagedResult<TenancyDto>>(`${environment.apiBaseUrl}/tenancies/mine`, {
       params: { page, pageSize }
     });
@@ -16,6 +16,10 @@ export class TenancyService {
 
   confirm(id: string): Observable<TenancyDto> {
     return this.action(id, 'confirm');
+  }
+
+  activate(id: string): Observable<TenancyDto> {
+    return this.action(id, 'activate');
   }
 
   cancelPending(id: string): Observable<TenancyDto> {

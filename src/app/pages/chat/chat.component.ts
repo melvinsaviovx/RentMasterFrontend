@@ -99,7 +99,10 @@ import { AppIconComponent } from '../../shared/app-icon.component';
                 <span class="chat-context-chip">{{ conversationContext(conversation) }}</span>
               </div>
               <span>{{ conversation.propertyTitle }}</span>
-              <small>Profile {{ conversation.counterpartyProfileCode }}</small>
+              <small class="chat-presence" [class.online]="isOnline(conversation.counterpartyLastSeenAtUtc)">
+                <i></i>{{ presenceLabel(conversation.counterpartyLastSeenAtUtc) }}
+                <b>·</b> Profile {{ conversation.counterpartyProfileCode }}
+              </small>
             </div>
             <a class="button ghost small" [routerLink]="['/properties', conversation.propertyId]">View property</a>
           </header>
@@ -138,7 +141,12 @@ import { AppIconComponent } from '../../shared/app-icon.component';
                       <p>{{ message.content }}</p>
                       <footer>
                         <time [attr.datetime]="message.createdAtUtc">{{ message.createdAtUtc | date:'shortTime' }}</time>
-                        @if (message.isMine) { <span>{{ message.readAtUtc ? 'Read' : 'Sent' }}</span> }
+                        @if (message.isMine) {
+                          <span class="message-delivery" [class.read]="!!message.readAtUtc">
+                            <b class="delivery-ticks">{{ message.deliveredAtUtc ? '✓✓' : '✓' }}</b>
+                            <span>{{ message.readAtUtc ? 'Read' : (message.deliveredAtUtc ? 'Delivered' : 'Sent') }}</span>
+                          </span>
+                        }
                       </footer>
                     </article>
                   }
@@ -450,6 +458,30 @@ export class ChatComponent {
       return new Intl.DateTimeFormat('en-IN', { hour: 'numeric', minute: '2-digit' }).format(date);
     }
     return new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short' }).format(date);
+  }
+
+  isOnline(value: string | null): boolean {
+    if (!value) return false;
+    return Date.now() - new Date(value).getTime() <= 90_000;
+  }
+
+  presenceLabel(value: string | null): string {
+    if (!value) return 'Last seen unavailable';
+    if (this.isOnline(value)) return 'Online';
+
+    const date = new Date(value);
+    const now = new Date();
+    if (this.localDateKey(value) === this.localDateKey(now.toISOString())) {
+      return `Last seen today at ${new Intl.DateTimeFormat('en-IN', { hour: 'numeric', minute: '2-digit' }).format(date)}`;
+    }
+
+    const yesterday = new Date(now);
+    yesterday.setDate(now.getDate() - 1);
+    if (this.localDateKey(value) === this.localDateKey(yesterday.toISOString())) {
+      return `Last seen yesterday at ${new Intl.DateTimeFormat('en-IN', { hour: 'numeric', minute: '2-digit' }).format(date)}`;
+    }
+
+    return `Last seen ${new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }).format(date)}`;
   }
 
   initials(name: string): string {

@@ -21,7 +21,7 @@ import { documentTypeLabel, statusClass, verificationStatusLabel } from '../../s
       <div>
         <span class="eyebrow">Private onboarding</span>
         <h1>Verify with Aadhaar or Passport</h1>
-        <p>Choose either accepted document. Your account becomes verified after any one document is approved by an authorised Rent Master reviewer.</p>
+        <p>{{ status()?.autoApprovalEnabled ? 'Demo verification is enabled. A valid submission is approved immediately.' : 'Choose either accepted document. Your account becomes verified after any one document is approved by an authorised Rent Master reviewer.' }}</p>
       </div>
       @if (status()) {
         <span [class]="overallBadgeClass()">{{ overallStatusLabel() }}</span>
@@ -43,6 +43,16 @@ import { documentTypeLabel, statusClass, verificationStatusLabel } from '../../s
       </div>
     </section>
 
+    @if (status()?.autoApprovalEnabled) {
+      <section class="notice-card demo-notice">
+        <div class="notice-icon">D</div>
+        <div>
+          <strong>Public demo mode is enabled</strong>
+          <p>Use sample document values and sample files only. Do not upload a real Aadhaar, Passport, or other personal identity document to a public demonstration environment.</p>
+        </div>
+      </section>
+    }
+
     <section class="notice-card info-notice">
       <div class="notice-icon">i</div>
       <div>
@@ -51,13 +61,23 @@ import { documentTypeLabel, statusClass, verificationStatusLabel } from '../../s
       </div>
     </section>
 
-    <section class="notice-card neutral-notice review-process-notice">
-      <div class="notice-icon">✓</div>
-      <div>
-        <strong>Who reviews the document?</strong>
-        <p>An authorised Rent Master reviewer opens the protected file, checks that it is readable and matches the submitted details, and then approves it or returns it with a clear reason. Owners and tenants cannot access another user’s identity file.</p>
-      </div>
-    </section>
+    @if (status()?.autoApprovalEnabled) {
+      <section class="notice-card neutral-notice review-process-notice">
+        <div class="notice-icon">✓</div>
+        <div>
+          <strong>Demo approval flow</strong>
+          <p>For this deployment, a valid upload is approved automatically so visitors can continue to property and tenancy features without waiting for an administrator.</p>
+        </div>
+      </section>
+    } @else {
+      <section class="notice-card neutral-notice review-process-notice">
+        <div class="notice-icon">✓</div>
+        <div>
+          <strong>Who reviews the document?</strong>
+          <p>An authorised Rent Master reviewer opens the protected file, checks that it is readable and matches the submitted details, and then approves it or returns it with a clear reason. Owners and tenants cannot access another user’s identity file.</p>
+        </div>
+      </section>
+    }
 
     @if (error()) { <div class="alert error" role="alert">{{ error() }}</div> }
     @if (success()) { <div class="alert success" role="status">{{ success() }}</div> }

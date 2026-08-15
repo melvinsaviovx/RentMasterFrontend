@@ -1,4 +1,4 @@
-export type AppRole = 'Owner' | 'Tenant' | 'Admin' | 'Moderator';
+export type AppRole = 'Owner' | 'Tenant' | 'Admin' | 'Moderator' | 'Maintenance';
 
 export enum IdentityDocumentType {
   Aadhaar = 1,
@@ -89,6 +89,7 @@ export interface VerificationStatusDto {
   documents: IdentityDocumentDto[];
   requiredDocuments: IdentityDocumentType[];
   minimumVerifiedDocuments: number;
+  autoApprovalEnabled: boolean;
 }
 
 export interface PendingIdentityDocumentDto {
@@ -257,6 +258,7 @@ export interface ChatConversationDto {
   propertyTitle: string;
   counterpartyDisplayName: string;
   counterpartyProfileCode: string;
+  counterpartyLastSeenAtUtc: string | null;
   rentalApplicationId: string | null;
   tenancyId: string | null;
   lastMessagePreview: string | null;
@@ -272,6 +274,7 @@ export interface ChatMessageDto {
   content: string;
   isSystemMessage: boolean;
   isMine: boolean;
+  deliveredAtUtc: string | null;
   readAtUtc: string | null;
   createdAtUtc: string;
 }
@@ -382,4 +385,63 @@ export interface SupportTicketDto {
   createdAtUtc: string;
   updatedAtUtc: string;
   resolvedAtUtc: string | null;
+}
+
+
+export enum MaintenancePriority {
+  Low = 1,
+  Normal = 2,
+  High = 3,
+  Urgent = 4
+}
+
+export enum MaintenanceRequestStatus {
+  New = 1,
+  Assigned = 2,
+  InProgress = 3,
+  Completed = 4,
+  Closed = 5
+}
+
+export interface CreateMaintenanceRequest {
+  tenancyId: string;
+  title: string;
+  description: string;
+  priority: MaintenancePriority;
+}
+
+export interface MaintenanceStaffDto {
+  userId: string;
+  fullName: string;
+  email: string;
+  phoneNumber: string;
+  isActive: boolean;
+}
+
+export interface CreateMaintenanceStaffRequest {
+  fullName: string;
+  email: string;
+  phoneNumber: string;
+  temporaryPassword: string;
+}
+
+export interface MaintenanceRequestDto {
+  id: string;
+  tenancyId: string;
+  propertyId: string;
+  propertyTitle: string;
+  createdByUserId: string;
+  createdByDisplayName: string;
+  assignedToUserId: string | null;
+  assignedToDisplayName: string | null;
+  title: string;
+  description: string;
+  priority: MaintenancePriority;
+  status: MaintenanceRequestStatus;
+  maintenanceNote: string | null;
+  createdAtUtc: string;
+  assignedAtUtc: string | null;
+  startedAtUtc: string | null;
+  completedAtUtc: string | null;
+  closedAtUtc: string | null;
 }

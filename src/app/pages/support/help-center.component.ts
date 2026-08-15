@@ -139,11 +139,12 @@ export class HelpCenterComponent {
   readonly error = signal('');
   readonly success = signal('');
   readonly faqs = [
-    { question: 'How do I verify my identity?', answer: 'Open Identity verification, choose Aadhaar or Passport, enter the complete number and attach a clear document. A reviewer will approve it or return it with a reason.' },
+    { question: 'How do I verify my identity?', answer: 'Open Identity verification and submit Aadhaar or Passport. Public demo deployments can approve a valid sample submission immediately; normal deployments send it to an authorised reviewer.' },
     { question: 'How do I add property photos?', answer: 'Owners can attach up to 10 JPG, PNG or WEBP photos while creating or editing a property. The first photo becomes the main listing image.' },
     { question: 'When can I leave a review?', answer: 'A review becomes available after both parties approve the tenancy closure and the final handover is completed.' },
     { question: 'What happens after I submit a review?', answer: 'The review is published immediately. The reviewed person can report it for checking, and an authorised reviewer can keep or remove it after reviewing the concern.' },
-    { question: 'How do messages work?', answer: 'Messages stay connected to a property, application or tenancy so important conversations remain in one place.' },
+    { question: 'How do messages work?', answer: 'Messages stay connected to a property, application or tenancy. One tick means sent, two ticks mean delivered to the recipient inbox, and blue ticks mean read.' },
+    { question: 'How does maintenance work?', answer: 'An owner or tenant raises an issue against an active tenancy. The owner or admin assigns it to maintenance staff, who start and complete the job before the owner closes it.' },
     { question: 'How do I follow a support request?', answer: 'Open Help & Support at any time. The latest status and reply are shown in Support history.' }
   ];
 

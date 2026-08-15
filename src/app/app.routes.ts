@@ -54,6 +54,7 @@ export const routes: Routes = [
       },
       { path: 'tenancies', canActivate: [roleGuard], data: { roles: ['Owner', 'Tenant'] }, loadComponent: () => import('./pages/tenancies/tenancies.component').then((m) => m.TenanciesComponent) },
       { path: 'messages', canActivate: [roleGuard], data: { roles: ['Owner', 'Tenant'] }, loadComponent: () => import('./pages/chat/chat.component').then((m) => m.ChatComponent) },
+      { path: 'maintenance', canActivate: [roleGuard], data: { roles: ['Owner', 'Tenant', 'Maintenance', 'Admin'] }, loadComponent: () => import('./pages/maintenance/maintenance.component').then((m) => m.MaintenanceComponent) },
       { path: 'reviews/new/:tenancyId', canActivate: [roleGuard], data: { roles: ['Owner', 'Tenant'] }, loadComponent: () => import('./pages/reviews/review-form.component').then((m) => m.ReviewFormComponent) },
       { path: 'help', loadComponent: () => import('./pages/support/help-center.component').then((m) => m.HelpCenterComponent) },
       { path: 'reputation', canActivate: [roleGuard], data: { roles: ['Owner', 'Tenant'] }, loadComponent: () => import('./pages/reputation/reputation.component').then((m) => m.ReputationComponent) },
